@@ -114,7 +114,8 @@ function OnboardingPage() {
               </span>
             </h2>
             <p className="text-lg text-muted-foreground leading-relaxed">
-              Create your personalized AI safety profile. Every meal is dynamically matched to your unique dietary requirements and verified before dispatch.
+              Create your personalized user safety profile. Every meal is dynamically 
+              matched to your unique dietary requirements and verified before dispatch.
             </p>
           </div>
           
@@ -186,7 +187,7 @@ function OnboardingPage() {
             </h1>
             <p className="text-base text-muted-foreground mt-3">
               {mode === "login" ? "Access your personalized safety dashboard." : 
-                step === 1 ? "Start building your AI safety profile." :
+                step === 1 ? "Start building your user safety profile." :
                 step === 2 ? "Teach our AI engine about your body's needs." :
                 "How should we deliver your meals?"}
             </p>

@@ -28,7 +28,7 @@ function MessagesPage() {
     <SiteShell>
       <PageHeader 
         eyebrow="Communications" 
-        title="Operational Inbox" 
+        title="Messages & Communication Center" 
         description="Direct line to kitchens, drivers, and hotels ensuring your safe travel."
       />
 

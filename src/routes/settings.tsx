@@ -15,7 +15,7 @@ export const Route = createFileRoute("/settings")({
 });
 
 const TABS = [
-  { id: "profile", label: "AI Safety Profile", icon: Sparkles },
+  { id: "profile", label: "User Safety Profile", icon: Sparkles },
   { id: "account", label: "Account Details", icon: User },
   { id: "notifications", label: "Notifications", icon: Bell },
   { id: "security", label: "Privacy & Security", icon: Lock },
@@ -77,7 +77,7 @@ function ProfileSettings() {
                   <Sparkles className="size-6" />
                </div>
                <div>
-                  <h3 className="font-display font-extrabold text-2xl text-foreground">AI Safety Profile</h3>
+                  <h3 className="font-display font-extrabold text-2xl text-foreground">User Safety Profile</h3>
                   <p className="text-sm font-semibold text-primary mt-1 flex items-center gap-2">
                      <span className="size-1.5 rounded-full bg-primary animate-pulse" /> Actively matching meals
                   </p>
@@ -199,7 +199,7 @@ function SecuritySettings() {
                <div className="flex items-start gap-4 p-4 rounded-xl bg-secondary/50">
                   <ShieldCheck className="size-5 text-emerald-500 shrink-0 mt-0.5" />
                   <div>
-                     <p className="font-bold">Medical Data Protection</p>
+                     <p className="font-bold">Privacy Settings</p>
                      <p className="text-muted-foreground mt-1 leading-relaxed">
                         Your dietary and allergy information is encrypted at rest and in transit. We only share anonymized requirements with kitchens, never your personal identity.
                      </p>

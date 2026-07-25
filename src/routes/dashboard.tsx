@@ -91,7 +91,7 @@ function Dashboard() {
 
 function Sidebar({ onLogout, email, name }: { onLogout: () => void; email: string; name: string }) {
   const items: { icon: any; label: string; to: string; active?: boolean }[] = [
-    { icon: LayoutDashboard, label: "Operations Center", to: "/dashboard", active: true },
+    { icon: LayoutDashboard, label: "Travel Dashboard", to: "/dashboard", active: true },
     { icon: Compass, label: "Itinerary Builder", to: "/itinerary" },
     { icon: Sparkles, label: "AI Match Engine", to: "/ai-analysis" },
     { icon: Utensils, label: "Meal Marketplace", to: "/meals" },
@@ -162,7 +162,7 @@ function TopBar({ name }: { name: string }) {
           <Activity className="size-3.5" /> System Status: Optimal
         </p>
         <h1 className="font-display text-4xl font-extrabold tracking-tight mt-1 text-foreground">
-          Operations Center
+          Travel Dashboard
         </h1>
       </div>
       <div className="flex items-center gap-4">

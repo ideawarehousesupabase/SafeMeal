@@ -32,7 +32,7 @@ function CheckoutPage() {
               <Check className="size-10 text-emerald-500" />
             </div>
           </div>
-          <h1 className="font-display text-5xl font-extrabold tracking-tight text-foreground">Mission Control Activated</h1>
+          <h1 className="font-display text-5xl font-extrabold tracking-tight text-foreground">Order Review & Delivery Coordination</h1>
           <p className="mt-4 text-lg text-muted-foreground max-w-lg mx-auto">
             Your safe meals are now scheduled and locked in with our certified kitchens. Live tracking is active.
           </p>
