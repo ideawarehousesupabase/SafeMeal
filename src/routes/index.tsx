@@ -284,7 +284,7 @@ function Testimonials() {
     { quote: "Healthcare-grade logistics — this isn't food delivery, it's safety infrastructure.", name: "Dr. R. Patel", role: "Allergist, Mt. Sinai" },
   ];
   return (
-    <section className="py-24">
+    <section id="trust" className="py-24">
       <div className="mx-auto max-w-7xl px-6">
         <div className="text-center max-w-2xl mx-auto mb-14">
           <p className="text-xs font-bold text-brand-accent uppercase tracking-[0.2em] mb-3">Trust & Safety</p>

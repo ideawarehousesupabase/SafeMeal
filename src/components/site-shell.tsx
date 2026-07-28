@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
-const navLinks = [
+const appLinks = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/itinerary", label: "Itinerary" },
   { to: "/scheduling", label: "AI Scheduler" },
@@ -11,7 +11,17 @@ const navLinks = [
   { to: "/about", label: "About" },
 ] as const;
 
+const landingLinks = [
+  { to: "/#how", label: "How it Works" },
+  { to: "/#features", label: "Platform" },
+  { to: "/#meals", label: "Marketplace" },
+  { to: "/#trust", label: "Testimonials" },
+] as const;
+
 export function SiteNav() {
+  const location = useLocation();
+  const isLanding = location.pathname === "/";
+  const navLinks = isLanding ? landingLinks : appLinks;
   return (
     <nav className="sticky top-0 z-50 border-b border-brand-border/50 bg-white/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
@@ -24,16 +34,30 @@ export function SiteNav() {
           </span>
         </Link>
         <div className="hidden lg:flex items-center gap-7 text-sm font-semibold text-brand-primary">
-          {navLinks.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              activeProps={{ className: "text-brand-accent font-bold" }}
-              className="hover:text-brand-accent transition-colors"
-            >
-              {l.label}
-            </Link>
-          ))}
+          {navLinks.map((l) => {
+            // For anchor links on the landing page, we can just use normal a tags or Link
+            if (l.to.includes("#")) {
+              return (
+                <a
+                  key={l.to}
+                  href={l.to}
+                  className="hover:text-brand-accent transition-colors"
+                >
+                  {l.label}
+                </a>
+              );
+            }
+            return (
+              <Link
+                key={l.to}
+                to={l.to}
+                activeProps={{ className: "text-brand-accent font-bold" }}
+                className="hover:text-brand-accent transition-colors"
+              >
+                {l.label}
+              </Link>
+            );
+          })}
         </div>
         <div className="flex items-center gap-3">
           <Link to="/onboarding" className="hidden sm:inline text-sm font-semibold">
