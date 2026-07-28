@@ -372,7 +372,11 @@ function EmergencySupportCard() {
       </div>
       <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
         {contacts.map((c) => (
-          <button key={c.label} className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border bg-card hover:shadow-md transition-all ${c.border} hover:bg-secondary/50`}>
+          <button 
+            key={c.label} 
+            onClick={() => toast.success(`Connecting to ${c.label}`, { description: "Priority 24/7 support line initiated." })}
+            className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border bg-card hover:shadow-md transition-all ${c.border} hover:bg-secondary/50`}
+          >
             <div className={`size-12 rounded-xl grid place-items-center mb-3 ${c.bg} ${c.color}`}>
               <c.icon className="size-6" />
             </div>

@@ -26,6 +26,19 @@ const CONVERSATIONS = [
 function MessagesPage() {
   const [activeChat, setActiveChat] = useState(CONVERSATIONS[0].id);
   const active = CONVERSATIONS.find(c => c.id === activeChat);
+  const [drafts, setDrafts] = useState<Record<number, string>>({});
+  const [sentMessages, setSentMessages] = useState<Record<number, {text: string, time: string}[]>>({
+    1: [{ text: "Thank you! Will you keep it refrigerated until 5 PM?", time: "Just now" }]
+  });
+
+  const handleSend = () => {
+    if (!active || !drafts[active.id]?.trim()) return;
+    setSentMessages(prev => ({
+      ...prev,
+      [active.id]: [...(prev[active.id] || []), { text: drafts[active.id], time: "Just now" }]
+    }));
+    setDrafts(prev => ({ ...prev, [active.id]: "" }));
+  };
 
   return (
     <AppLayout>
@@ -129,25 +142,31 @@ function MessagesPage() {
                    </div>
                  </div>
 
-                 {active.unread > 0 && (
-                   <div className="flex justify-end gap-3 max-w-[80%] ml-auto animate-in fade-in slide-in-from-bottom-2">
+                 {sentMessages[active.id]?.map((msg, i) => (
+                   <div key={i} className="flex justify-end gap-3 max-w-[80%] ml-auto animate-in fade-in slide-in-from-bottom-2">
                      <div>
                         <div className="bg-primary text-primary-foreground p-4 rounded-2xl rounded-br-sm shadow-md">
-                           <p className="text-sm font-medium">Thank you! Will you keep it refrigerated until 5 PM?</p>
+                           <p className="text-sm font-medium">{msg.text}</p>
                         </div>
                         <p className="text-[10px] font-semibold text-muted-foreground mt-1 mr-1 text-right">
-                           Just now
+                           {msg.time}
                         </p>
                      </div>
                    </div>
-                 )}
+                 ))}
                </div>
 
                {/* Input Area */}
                <div className="p-6 bg-card border-t border-border">
                   <div className="flex items-center gap-3 bg-secondary/50 border border-border rounded-2xl p-2 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20 transition-all shadow-sm">
-                     <input placeholder="Type a message..." className="flex-1 bg-transparent px-4 py-2 outline-none text-sm font-medium" />
-                     <button className="size-10 rounded-xl bg-primary text-primary-foreground grid place-items-center hover:opacity-90 shadow-sm transition-opacity">
+                     <input 
+                       value={drafts[active.id] || ""}
+                       onChange={(e) => setDrafts(prev => ({ ...prev, [active.id]: e.target.value }))}
+                       onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                       placeholder="Type a message..." 
+                       className="flex-1 bg-transparent px-4 py-2 outline-none text-sm font-medium" 
+                     />
+                     <button onClick={handleSend} className="size-10 rounded-xl bg-primary text-primary-foreground grid place-items-center hover:opacity-90 shadow-sm transition-opacity">
                         <Send className="size-4 ml-0.5" />
                      </button>
                   </div>

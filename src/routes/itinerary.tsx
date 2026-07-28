@@ -126,7 +126,7 @@ function ItineraryPage() {
 
             <div className="relative pl-8 space-y-8">
               {/* Vertical line connecting nodes */}
-              <div className="absolute left-[15px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-primary via-accent to-transparent rounded-full" />
+              <div className="absolute left-[15px] top-4 bottom-[80px] w-[2px] bg-gradient-to-b from-primary via-accent to-transparent rounded-full" />
               
               {legs.map((leg) => {
                 const Icon = ICONS[leg.type];
@@ -192,8 +192,17 @@ function ItineraryPage() {
               })}
 
               <div className="relative pt-4">
-                <div className="absolute -left-[41px] top-9 size-6 rounded-full border-4 border-background bg-muted z-10" />
-                <button className="w-full rounded-2xl border-2 border-dashed border-border p-5 text-sm font-bold text-muted-foreground hover:border-primary hover:text-primary flex items-center justify-center gap-2 transition-colors bg-card/20">
+                <div className="absolute -left-[43px] top-9 size-6 rounded-full border-4 border-background bg-muted z-10" />
+                <button 
+                  onClick={() => {
+                    const form = document.getElementById('add-leg-form');
+                    form?.scrollIntoView({ behavior: 'smooth' });
+                    setTimeout(() => {
+                      document.getElementById('leg-identifier-input')?.focus();
+                    }, 500);
+                  }}
+                  className="w-full rounded-2xl border-2 border-dashed border-border p-5 text-sm font-bold text-muted-foreground hover:border-primary hover:text-primary flex items-center justify-center gap-2 transition-colors bg-card/20"
+                >
                   <Plus className="size-5" /> Add another leg
                 </button>
               </div>
@@ -203,7 +212,7 @@ function ItineraryPage() {
 
         {/* Add Form & AI Status */}
         <aside className="space-y-6">
-          <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
+          <div id="add-leg-form" className="rounded-3xl border border-border bg-card p-6 shadow-sm">
             <h3 className="font-display font-extrabold text-lg mb-5">Add Leg</h3>
             <div className="grid grid-cols-3 gap-2 mb-6">
               {(["flight", "hotel", "train"] as const).map((t) => {
@@ -230,6 +239,7 @@ function ItineraryPage() {
               <div>
                 <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1.5 block">Identifier</label>
                 <input
+                  id="leg-identifier-input"
                   value={draft.title}
                   onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
                   placeholder={draft.type === "flight" ? "Flight No. (e.g. BA 112)" : draft.type === "hotel" ? "Hotel Name" : "Train No."}
