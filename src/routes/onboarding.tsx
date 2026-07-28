@@ -94,22 +94,22 @@ function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-background">
-      <aside className="relative hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-sidebar-primary to-background text-foreground border-r border-border overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.05),transparent_50%)]" />
+    <div className="min-h-screen grid lg:grid-cols-2 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/5 via-background to-background">
+      <aside className="relative hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br from-sidebar-primary to-background text-foreground border-r border-border overflow-hidden shadow-2xl">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.08),transparent_50%)]" />
         
-        <Link to="/" className="relative flex items-center gap-3">
-          <div className="size-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center shadow-glow">
+        <Link to="/" className="relative flex items-center gap-3 group">
+          <div className="size-10 rounded-xl bg-gradient-to-br from-primary to-accent grid place-items-center shadow-glow group-hover:scale-105 transition-transform">
             <ShieldCheck className="size-5 text-primary-foreground" />
           </div>
           <span className="font-display text-2xl font-extrabold tracking-tight">SAFEMEAL</span>
         </Link>
 
-        <div className="relative">
+        <div className="relative z-10">
           <div className="space-y-6 max-w-md">
             <h2 className="font-display text-5xl font-extrabold leading-tight">
               Built around your body. <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent drop-shadow-sm">
                 Safe by design.
               </span>
             </h2>
@@ -122,18 +122,18 @@ function OnboardingPage() {
           <div className="mt-12 flex items-center gap-4">
             <div className="flex -space-x-3">
               {[1,2,3].map(i => (
-                <div key={i} className="size-10 rounded-full border-2 border-background bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground z-10">
+                <div key={i} className="size-10 rounded-full border-2 border-background bg-secondary flex items-center justify-center text-xs font-bold text-muted-foreground z-10 shadow-sm">
                   <User className="size-4" />
                 </div>
               ))}
             </div>
             <p className="text-sm font-medium text-muted-foreground">
-              Trusted by <span className="text-foreground">10,000+</span> safe travelers
+              Trusted by <span className="text-foreground font-bold">10,000+</span> safe travelers
             </p>
           </div>
         </div>
 
-        <div className="relative flex items-center gap-4 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+        <div className="relative flex items-center gap-4 text-[10px] font-bold tracking-widest text-muted-foreground uppercase opacity-80">
           <span>ISO 22000 Certified</span>
           <span className="size-1 rounded-full bg-border" />
           <span>HIPAA-aligned</span>
@@ -143,8 +143,8 @@ function OnboardingPage() {
       </aside>
 
       <section className="relative flex flex-col justify-center p-6 sm:p-12 lg:p-20 overflow-y-auto">
-        <div className="absolute top-8 right-8">
-          <div className="inline-flex p-1 rounded-full border border-border bg-card/50 backdrop-blur-sm">
+        <div className="absolute top-8 right-8 z-50">
+          <div className="inline-flex p-1.5 rounded-full border border-border bg-card/60 backdrop-blur-md shadow-sm">
             {(["signup", "login"] as const).map((m) => (
               <button
                 key={m}
@@ -153,8 +153,8 @@ function OnboardingPage() {
                   setMode(m);
                   setStep(1);
                 }}
-                className={`px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-all ${
-                  mode === m ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                className={`px-6 py-2.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest transition-all ${
+                  mode === m ? "bg-primary text-primary-foreground shadow-elegant" : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                 }`}
               >
                 {m === "signup" ? "Sign up" : "Log in"}
@@ -163,7 +163,9 @@ function OnboardingPage() {
           </div>
         </div>
 
-        <form onSubmit={handleNext} className="w-full max-w-md mx-auto mt-16 lg:mt-0 relative">
+        <div className="w-full max-w-[480px] mx-auto mt-20 lg:mt-0 relative">
+          <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-full -z-10" />
+          <form onSubmit={handleNext} className="bg-card/40 backdrop-blur-2xl border border-border/60 rounded-[2.5rem] p-8 sm:p-10 shadow-2xl relative">
           
           {mode === "signup" && (
             <div className="mb-8 flex items-center gap-2">
@@ -318,7 +320,7 @@ function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(step - 1)}
-                className="p-4 rounded-xl border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
+                className="p-4 rounded-2xl border border-border text-muted-foreground hover:bg-secondary hover:text-foreground transition-all shadow-sm"
               >
                 <ArrowLeft className="size-5" />
               </button>
@@ -326,7 +328,7 @@ function OnboardingPage() {
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 rounded-xl bg-primary p-4 text-sm font-bold text-primary-foreground flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-60 shadow-elegant"
+              className="flex-1 rounded-2xl bg-primary p-4 text-sm font-bold text-primary-foreground flex items-center justify-center gap-2 hover:opacity-90 transition-all disabled:opacity-60 shadow-elegant hover:-translate-y-0.5"
             >
               {loading ? (
                 <Loader2 className="size-5 animate-spin" />
@@ -338,8 +340,8 @@ function OnboardingPage() {
               )}
             </button>
           </div>
-
-        </form>
+          </form>
+        </div>
       </section>
     </div>
   );
@@ -355,16 +357,16 @@ function Field({
   const inputType = isPassword ? (showPassword ? "text" : "password") : rest.type;
 
   return (
-    <label className="block">
-      <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+    <label className="block group">
+      <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground mb-2 block ml-1 group-focus-within:text-primary transition-colors">
         {label}
       </span>
-      <div className="mt-2 flex items-center gap-3 rounded-xl border border-border bg-card/50 px-4 py-3 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20 transition-all">
-        <Icon className="size-5 text-muted-foreground" />
+      <div className="flex items-center gap-3 rounded-2xl border border-border/80 bg-background/50 backdrop-blur-md px-4 py-3.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 focus-within:bg-background transition-all shadow-sm">
+        <Icon className="size-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
         <input
           {...rest}
           type={inputType}
-          className="flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+          className="flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground/70"
         />
         {isPassword && (
           <button
