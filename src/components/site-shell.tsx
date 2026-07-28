@@ -23,13 +23,13 @@ export function SiteNav() {
             SAFE<span className="text-brand-accent">MEAL</span>
           </span>
         </Link>
-        <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted-foreground">
+        <div className="hidden lg:flex items-center gap-7 text-sm font-bold text-brand-accent">
           {navLinks.map((l) => (
             <Link
               key={l.to}
               to={l.to}
-              activeProps={{ className: "text-brand-accent" }}
-              className="hover:text-brand-accent transition-colors"
+              activeProps={{ className: "underline underline-offset-4 decoration-2" }}
+              className="hover:opacity-80 transition-all"
             >
               {l.label}
             </Link>
