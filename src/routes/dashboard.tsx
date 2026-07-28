@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Plane, Hotel, Train, Utensils, Calendar as CalIcon,
   MessageSquare, Settings, LogOut, Search, Bell, ChevronLeft, ChevronRight,
-  TrendingUp, ShieldCheck, MapPin, Sparkles, Plus, Compass, Bookmark, Activity, Truck, QrCode
+  TrendingUp, ShieldCheck, MapPin, Sparkles, Plus, Compass, Bookmark, Activity, Truck, QrCode, AlertTriangle, ShieldAlert, ChefHat, Stethoscope
 } from "lucide-react";
 import {
   AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, PieChart, Pie, Cell,
@@ -81,6 +81,8 @@ function Dashboard() {
             <CalendarCard />
             <MessagesCard />
           </div>
+
+          <EmergencySupportCard />
         </main>
       </div>
     </div>
@@ -427,6 +429,40 @@ function MessagesCard() {
               <p className="text-xs text-muted-foreground truncate mt-0.5">{m.text}</p>
             </div>
           </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------- Emergency Support ------------- */
+
+function EmergencySupportCard() {
+  const contacts = [
+    { label: "Allergy Emergency", icon: ShieldAlert, color: "text-red-500", bg: "bg-red-500/10", border: "border-red-500/20" },
+    { label: "Contact Kitchen", icon: ChefHat, color: "text-amber-500", bg: "bg-amber-500/10", border: "border-amber-500/20" },
+    { label: "Hotel Reception", icon: Hotel, color: "text-blue-500", bg: "bg-blue-500/10", border: "border-blue-500/20" },
+    { label: "Delivery Driver", icon: Truck, color: "text-emerald-500", bg: "bg-emerald-500/10", border: "border-emerald-500/20" },
+    { label: "Medical Info", icon: Stethoscope, color: "text-purple-500", bg: "bg-purple-500/10", border: "border-purple-500/20" },
+  ];
+  return (
+    <div className="rounded-[2rem] border border-red-500/20 bg-red-500/5 backdrop-blur-xl p-8 shadow-sm">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h3 className="font-display font-extrabold text-xl text-red-500 flex items-center gap-2">
+            <AlertTriangle className="size-5" /> Emergency Support
+          </h3>
+          <p className="text-sm font-semibold text-muted-foreground mt-1">24/7 dedicated assistance for international travellers</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+        {contacts.map((c) => (
+          <button key={c.label} className={`flex flex-col items-center justify-center text-center p-4 rounded-2xl border bg-card hover:shadow-md transition-all ${c.border} hover:bg-secondary/50`}>
+            <div className={`size-12 rounded-xl grid place-items-center mb-3 ${c.bg} ${c.color}`}>
+              <c.icon className="size-6" />
+            </div>
+            <p className="text-xs font-bold text-foreground">{c.label}</p>
+          </button>
         ))}
       </div>
     </div>

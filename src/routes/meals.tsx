@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteShell, PageHeader } from "@/components/site-shell";
-import { ShieldCheck, Filter, ArrowRight, Plus, X, Flame, Droplet, Wheat, Sparkles, CheckCircle2, Clock } from "lucide-react";
+import { ShieldCheck, Filter, ArrowRight, Plus, X, Flame, Droplet, Wheat, Sparkles, CheckCircle2, Clock, Package, Activity, ChefHat } from "lucide-react";
 import mealSalmon from "@/assets/meal-salmon.jpg";
 import mealZen from "@/assets/meal-zen.jpg";
 import mealCabin from "@/assets/meal-cabin.jpg";
@@ -178,6 +178,34 @@ function MealsPage() {
                   <p className="text-xs font-bold uppercase tracking-widest text-foreground">Ingredient Transparency</p>
                 </div>
                 <p className="text-sm text-muted-foreground leading-relaxed">{detail.ingredients}</p>
+              </div>
+
+              <div className="mt-8 bg-card border border-border rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center gap-2 mb-4">
+                  <Activity className="size-5 text-primary" />
+                  <p className="text-xs font-bold uppercase tracking-widest text-foreground">Kitchen Compliance Dashboard</p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  {[
+                    ["BRCGS Certified Kitchen", "Yes - Tier 1", ShieldCheck],
+                    ["HACCP", "Compliant", CheckCircle2],
+                    ["Food Hygiene Rating", "5/5 (Excellent)", Flame],
+                    ["Preparation timestamp", "Today, 04:30 AM", Clock],
+                    ["Batch number", "LOT-992-A", Package],
+                    ["Temperature check", "Passed (3.2°C)", Activity],
+                    ["Chef verification", "Chef Marco (ID: 442)", ChefHat],
+                  ].map(([k, v, Icon]: any) => (
+                    <div key={k} className="flex items-center gap-3 p-3 rounded-xl bg-secondary/30 border border-border transition-colors hover:bg-secondary/50">
+                      <div className="size-10 rounded-xl bg-primary/10 grid place-items-center shrink-0">
+                        <Icon className="size-5 text-primary" />
+                      </div>
+                      <div>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">{k}</p>
+                        <p className="text-sm font-bold text-foreground">{v}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="mt-6 flex flex-wrap gap-2">
