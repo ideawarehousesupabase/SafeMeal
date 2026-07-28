@@ -23,7 +23,7 @@ export function SiteNav() {
             SAFE<span className="text-brand-accent">MEAL</span>
           </span>
         </Link>
-        <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-muted-foreground">
+        <div className="hidden lg:flex items-center gap-7 text-sm font-semibold text-brand-primary">
           {navLinks.map((l) => (
             <Link
               key={l.to}
