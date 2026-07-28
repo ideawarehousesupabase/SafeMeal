@@ -10,14 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrackingRouteImport } from './routes/tracking'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SchedulingRouteImport } from './routes/scheduling'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as MealsRouteImport } from './routes/meals'
 import { Route as KitchenRouteImport } from './routes/kitchen'
 import { Route as ItineraryRouteImport } from './routes/itinerary'
 import { Route as HotelRouteImport } from './routes/hotel'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as AiAnalysisRouteImport } from './routes/ai-analysis'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -25,6 +28,11 @@ import { Route as IndexRouteImport } from './routes/index'
 const TrackingRoute = TrackingRouteImport.update({
   id: '/tracking',
   path: '/tracking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SchedulingRoute = SchedulingRouteImport.update({
@@ -35,6 +43,11 @@ const SchedulingRoute = SchedulingRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MealsRoute = MealsRouteImport.update({
@@ -67,6 +80,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AiAnalysisRoute = AiAnalysisRouteImport.update({
+  id: '/ai-analysis',
+  path: '/ai-analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -87,28 +105,34 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
+  '/ai-analysis': typeof AiAnalysisRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
   '/hotel': typeof HotelRoute
   '/itinerary': typeof ItineraryRoute
   '/kitchen': typeof KitchenRoute
   '/meals': typeof MealsRoute
+  '/messages': typeof MessagesRoute
   '/onboarding': typeof OnboardingRoute
   '/scheduling': typeof SchedulingRoute
+  '/settings': typeof SettingsRoute
   '/tracking': typeof TrackingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
+  '/ai-analysis': typeof AiAnalysisRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
   '/hotel': typeof HotelRoute
   '/itinerary': typeof ItineraryRoute
   '/kitchen': typeof KitchenRoute
   '/meals': typeof MealsRoute
+  '/messages': typeof MessagesRoute
   '/onboarding': typeof OnboardingRoute
   '/scheduling': typeof SchedulingRoute
+  '/settings': typeof SettingsRoute
   '/tracking': typeof TrackingRoute
 }
 export interface FileRoutesById {
@@ -116,14 +140,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRoute
+  '/ai-analysis': typeof AiAnalysisRoute
   '/checkout': typeof CheckoutRoute
   '/dashboard': typeof DashboardRoute
   '/hotel': typeof HotelRoute
   '/itinerary': typeof ItineraryRoute
   '/kitchen': typeof KitchenRoute
   '/meals': typeof MealsRoute
+  '/messages': typeof MessagesRoute
   '/onboarding': typeof OnboardingRoute
   '/scheduling': typeof SchedulingRoute
+  '/settings': typeof SettingsRoute
   '/tracking': typeof TrackingRoute
 }
 export interface FileRouteTypes {
@@ -132,42 +159,51 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/ai-analysis'
     | '/checkout'
     | '/dashboard'
     | '/hotel'
     | '/itinerary'
     | '/kitchen'
     | '/meals'
+    | '/messages'
     | '/onboarding'
     | '/scheduling'
+    | '/settings'
     | '/tracking'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/admin'
+    | '/ai-analysis'
     | '/checkout'
     | '/dashboard'
     | '/hotel'
     | '/itinerary'
     | '/kitchen'
     | '/meals'
+    | '/messages'
     | '/onboarding'
     | '/scheduling'
+    | '/settings'
     | '/tracking'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/admin'
+    | '/ai-analysis'
     | '/checkout'
     | '/dashboard'
     | '/hotel'
     | '/itinerary'
     | '/kitchen'
     | '/meals'
+    | '/messages'
     | '/onboarding'
     | '/scheduling'
+    | '/settings'
     | '/tracking'
   fileRoutesById: FileRoutesById
 }
@@ -175,14 +211,17 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRoute
+  AiAnalysisRoute: typeof AiAnalysisRoute
   CheckoutRoute: typeof CheckoutRoute
   DashboardRoute: typeof DashboardRoute
   HotelRoute: typeof HotelRoute
   ItineraryRoute: typeof ItineraryRoute
   KitchenRoute: typeof KitchenRoute
   MealsRoute: typeof MealsRoute
+  MessagesRoute: typeof MessagesRoute
   OnboardingRoute: typeof OnboardingRoute
   SchedulingRoute: typeof SchedulingRoute
+  SettingsRoute: typeof SettingsRoute
   TrackingRoute: typeof TrackingRoute
 }
 
@@ -193,6 +232,13 @@ declare module '@tanstack/react-router' {
       path: '/tracking'
       fullPath: '/tracking'
       preLoaderRoute: typeof TrackingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/scheduling': {
@@ -207,6 +253,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/meals': {
@@ -251,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ai-analysis': {
+      id: '/ai-analysis'
+      path: '/ai-analysis'
+      fullPath: '/ai-analysis'
+      preLoaderRoute: typeof AiAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -279,14 +339,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRoute,
+  AiAnalysisRoute: AiAnalysisRoute,
   CheckoutRoute: CheckoutRoute,
   DashboardRoute: DashboardRoute,
   HotelRoute: HotelRoute,
   ItineraryRoute: ItineraryRoute,
   KitchenRoute: KitchenRoute,
   MealsRoute: MealsRoute,
+  MessagesRoute: MessagesRoute,
   OnboardingRoute: OnboardingRoute,
   SchedulingRoute: SchedulingRoute,
+  SettingsRoute: SettingsRoute,
   TrackingRoute: TrackingRoute,
 }
 export const routeTree = rootRouteImport
