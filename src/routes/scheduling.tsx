@@ -1,8 +1,10 @@
+import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteShell, PageHeader } from "@/components/site-shell";
 import { Sparkles, Plane, Hotel, Train, Clock, Zap, ArrowRight, ShieldCheck, Activity } from "lucide-react";
 
 export const Route = createFileRoute("/scheduling")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "AI Meal Scheduler — SafeMeal" },
@@ -129,3 +131,4 @@ function SchedulingPage() {
     </SiteShell>
   );
 }
+

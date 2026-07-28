@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guard";
 import { SiteShell, PageHeader } from "@/components/site-shell";
 import { useState } from "react";
 import { User, ShieldCheck, Bell, CreditCard, Lock, Smartphone, Globe, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/settings")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "Settings & AI Profile — SafeMeal" },
@@ -215,3 +217,4 @@ function SecuritySettings() {
       </div>
    )
 }
+

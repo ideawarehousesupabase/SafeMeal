@@ -1,9 +1,11 @@
+import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteShell, PageHeader } from "@/components/site-shell";
 import { Plane, Hotel, Train, ShieldCheck, Check, MapPin, Clock, ArrowRight, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/checkout")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "Order Review — SafeMeal" },
@@ -163,3 +165,4 @@ function Row({ k, v }: { k: string; v: string }) {
     </div>
   );
 }
+

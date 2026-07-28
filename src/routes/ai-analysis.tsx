@@ -1,8 +1,10 @@
+import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck, Database, Map, UserCircle, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/ai-analysis")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "AI Trip Analysis — SafeMeal" },
@@ -111,3 +113,5 @@ function AIAnalysisPage() {
     </div>
   );
 }
+
+

@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guard";
 import { SiteShell, PageHeader } from "@/components/site-shell";
 import { useState } from "react";
 import { MessageSquare, Hotel, ChefHat, ShieldCheck, Plane, Search, Send, Clock, MoreVertical, Phone } from "lucide-react";
 
 export const Route = createFileRoute("/messages")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "Communications — SafeMeal" },
@@ -157,3 +159,4 @@ function MessagesPage() {
     </SiteShell>
   );
 }
+

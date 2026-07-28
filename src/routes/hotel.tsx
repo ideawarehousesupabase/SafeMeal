@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guard";
 import { SiteShell, PageHeader } from "@/components/site-shell";
 import { Hotel, Clock, User, Package, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/hotel")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "Hotel Partner Dashboard — SafeMeal" },

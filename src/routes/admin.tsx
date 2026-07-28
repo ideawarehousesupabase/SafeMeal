@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guard";
 import { SiteShell, PageHeader } from "@/components/site-shell";
 import { Users, Utensils, Truck, ChefHat, ShieldCheck, TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "Admin Console — SafeMeal" },

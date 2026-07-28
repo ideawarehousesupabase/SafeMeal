@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { requireAuth } from "@/lib/auth-guard";
 import { SiteShell, PageHeader } from "@/components/site-shell";
 import { MapPin, Clock, ShieldCheck, QrCode, Check, Package, Plane, ChefHat, Truck, FileText, Activity } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/tracking")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "Live Tracking & QR Safety Passport — SafeMeal" },

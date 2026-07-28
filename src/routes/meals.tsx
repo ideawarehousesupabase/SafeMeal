@@ -1,3 +1,4 @@
+import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { SiteShell, PageHeader } from "@/components/site-shell";
@@ -10,6 +11,7 @@ import mealMezze from "@/assets/meal-mezze.jpg";
 import mealProtein from "@/assets/meal-protein.jpg";
 
 export const Route = createFileRoute("/meals")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "AI Matched Meals — SafeMeal" },
@@ -230,3 +232,4 @@ function MealsPage() {
     </SiteShell>
   );
 }
+

@@ -9,10 +9,12 @@ import {
   AreaChart, Area, ResponsiveContainer, XAxis, YAxis, Tooltip, PieChart, Pie, Cell,
 } from "recharts";
 import { auth } from "@/lib/firebase";
-import { onAuthStateChanged, signOut } from "firebase/auth";
+import { useAuth } from "@/lib/auth-context";
+import { requireAuth } from "@/lib/auth-guard";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard")({
+  beforeLoad: () => requireAuth(),
   head: () => ({
     meta: [
       { title: "Dashboard — SafeMeal" },
@@ -24,30 +26,16 @@ export const Route = createFileRoute("/dashboard")({
 
 function Dashboard() {
   const navigate = useNavigate();
-  const [userName, setUserName] = useState("");
-  const [userEmail, setUserEmail] = useState("");
-  const [ready, setReady] = useState(false);
+  const { user, loading, logout } = useAuth();
+  const userName = user?.displayName || user?.email?.split("@")[0] || "Traveler";
+  const userEmail = user?.email ?? "";
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        navigate({ to: "/onboarding" });
-      } else {
-        setUserName(user.displayName || user.email?.split("@")[0] || "Traveler");
-        setUserEmail(user.email ?? "");
-        setReady(true);
-      }
-    });
-    return () => unsubscribe();
-  }, [navigate]);
-
-  async function logout() {
-    await signOut(auth);
-    toast.success("Logged out");
+  async function handleLogout() {
+    await logout();
     navigate({ to: "/" });
   }
 
-  if (!ready) {
+  if (loading) {
     return (
       <div className="min-h-screen grid place-items-center bg-background">
         <div className="size-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
@@ -62,7 +50,7 @@ function Dashboard() {
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_bottom_left,rgba(var(--color-accent),0.05),transparent_50%)]" />
 
       <div className="mx-auto max-w-[1600px] px-4 py-4 lg:px-6 lg:py-6 grid lg:grid-cols-[260px_1fr] gap-8 relative z-10">
-        <Sidebar onLogout={logout} email={userEmail} name={userName} />
+        <Sidebar onLogout={handleLogout} email={userEmail} name={userName} />
         <main className="min-w-0 space-y-8 pb-10">
           <TopBar name={userName} />
           
