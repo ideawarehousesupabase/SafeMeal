@@ -32,7 +32,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
       <div className="mx-auto w-full max-w-[1600px] px-4 py-4 lg:px-6 lg:py-6 grid lg:grid-cols-[260px_1fr] gap-8 relative z-10 flex-1">
         <Sidebar onLogout={handleLogout} name={userName} />
-        <main className="min-w-0 pb-10">
+        <main className="min-w-0 space-y-8 pb-10">
           {children}
         </main>
       </div>
