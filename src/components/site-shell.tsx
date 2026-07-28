@@ -11,12 +11,12 @@ const appLinks = [
   { to: "/about", label: "About" },
 ] as const;
 
-const landingLinks = [
+const landingLinks: { to: string, label: string }[] = [
   { to: "/#how", label: "How it Works" },
   { to: "/#features", label: "Platform" },
   { to: "/#meals", label: "Marketplace" },
   { to: "/#trust", label: "Testimonials" },
-] as const;
+];
 
 export function SiteNav() {
   const location = useLocation();
@@ -50,7 +50,7 @@ export function SiteNav() {
             return (
               <Link
                 key={l.to}
-                to={l.to}
+                to={l.to as any}
                 activeProps={{ className: "text-brand-accent font-bold" }}
                 className="hover:text-brand-accent transition-colors"
               >

@@ -69,7 +69,8 @@ function ItineraryPage() {
     const departDate = d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
     const departTime = d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
     
-    let arriveDate, arriveTime;
+    let arriveDate: string | undefined;
+    let arriveTime: string | undefined;
     if (draft.arriveDateTime) {
       const a = new Date(draft.arriveDateTime);
       arriveDate = a.toLocaleDateString(undefined, { month: "short", day: "numeric" });
