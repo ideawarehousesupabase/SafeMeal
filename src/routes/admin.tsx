@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireAuth } from "@/lib/auth-guard";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { Users, Utensils, Truck, ChefHat, ShieldCheck, TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -26,7 +27,7 @@ function AdminDashboard() {
   const max = Math.max(...bars);
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader eyebrow="Platform Admin" title="Operations Overview" description="Live monitoring across all hubs and partners." />
       <div className="mx-auto max-w-7xl px-6 py-10 space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -121,7 +122,7 @@ function AdminDashboard() {
           </Panel>
         </div>
       </div>
-    </SiteShell>
+    </AppLayout>
   );
 }
 

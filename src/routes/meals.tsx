@@ -1,7 +1,8 @@
 import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { ShieldCheck, Filter, ArrowRight, Plus, X, Flame, Droplet, Wheat, Sparkles, CheckCircle2, Clock, Package, Activity, ChefHat } from "lucide-react";
 import mealSalmon from "@/assets/meal-salmon.jpg";
 import mealZen from "@/assets/meal-zen.jpg";
@@ -43,7 +44,7 @@ function MealsPage() {
   const detail = MEALS.find((m) => m.id === open);
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader 
         eyebrow="AI Recommendations" 
         title="Your Safe Meal Plan" 
@@ -229,7 +230,7 @@ function MealsPage() {
           </div>
         </div>
       )}
-    </SiteShell>
+    </AppLayout>
   );
 }
 

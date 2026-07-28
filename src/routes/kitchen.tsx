@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireAuth } from "@/lib/auth-guard";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { ChefHat, Package, ShieldCheck, Truck, AlertTriangle, Clock, Check } from "lucide-react";
 
 export const Route = createFileRoute("/kitchen")({
@@ -36,7 +37,7 @@ function KitchenDashboard() {
   };
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader eyebrow="Partner Kitchen Console" title="LHR Kitchen 04 — Live Operations" description="Heathrow Terminal 5 · Shift A · 06:00–14:00" />
       <div className="mx-auto max-w-7xl px-6 py-10 space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -111,6 +112,6 @@ function KitchenDashboard() {
           </aside>
         </div>
       </div>
-    </SiteShell>
+    </AppLayout>
   );
 }

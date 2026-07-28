@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireAuth } from "@/lib/auth-guard";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { useState } from "react";
 import { MessageSquare, Hotel, ChefHat, ShieldCheck, Plane, Search, Send, Clock, MoreVertical, Phone } from "lucide-react";
 
@@ -27,7 +28,7 @@ function MessagesPage() {
   const active = CONVERSATIONS.find(c => c.id === activeChat);
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader 
         eyebrow="Communications" 
         title="Messages & Communication Center" 
@@ -156,7 +157,7 @@ function MessagesPage() {
           )}
         </div>
       </div>
-    </SiteShell>
+    </AppLayout>
   );
 }
 

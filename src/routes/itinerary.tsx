@@ -1,7 +1,8 @@
 import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { Plane, Hotel, Train, Plus, MapPin, Clock, Sparkles, ArrowRight, Trash2, CheckCircle2, Calendar } from "lucide-react";
 
 export const Route = createFileRoute("/itinerary")({
@@ -93,7 +94,7 @@ function ItineraryPage() {
   };
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader 
         eyebrow="Trip Planner" 
         title="Build your travel itinerary" 
@@ -311,7 +312,7 @@ function ItineraryPage() {
           <CheckCircle2 className="size-5" /> {toast}
         </div>
       )}
-    </SiteShell>
+    </AppLayout>
   );
 }
 

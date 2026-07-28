@@ -1,7 +1,8 @@
 import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { Plane, Hotel, Train, ShieldCheck, Check, MapPin, Clock, ArrowRight, Truck } from "lucide-react";
 
 export const Route = createFileRoute("/checkout")({
@@ -26,7 +27,7 @@ function CheckoutPage() {
 
   if (done) {
     return (
-      <SiteShell>
+      <AppLayout>
         <div className="min-h-[80vh] flex flex-col items-center justify-center px-6 text-center animate-in fade-in zoom-in-95 duration-500">
           <div className="relative inline-flex mb-8">
             <div className="absolute inset-0 bg-emerald-500 rounded-full blur-xl opacity-20 animate-pulse" />
@@ -47,12 +48,12 @@ function CheckoutPage() {
             </Link>
           </div>
         </div>
-      </SiteShell>
+      </AppLayout>
     );
   }
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader 
         eyebrow="Order Review" 
         title="Confirm Logistics" 
@@ -144,7 +145,7 @@ function CheckoutPage() {
           </div>
         </aside>
       </div>
-    </SiteShell>
+    </AppLayout>
   );
 }
 

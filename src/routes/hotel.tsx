@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireAuth } from "@/lib/auth-guard";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { Hotel, Clock, User, Package, ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/hotel")({
@@ -23,7 +24,7 @@ function HotelDashboard() {
   ];
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader eyebrow="Hotel Partner Console" title="The Edition NY · Front Desk" description="Manhattan · Today's incoming meal deliveries" />
       <div className="mx-auto max-w-7xl px-6 py-10 grid lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 rounded-2xl border border-brand-border bg-card p-6">
@@ -74,6 +75,6 @@ function HotelDashboard() {
           </div>
         </aside>
       </div>
-    </SiteShell>
+    </AppLayout>
   );
 }

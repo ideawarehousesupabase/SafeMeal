@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireAuth } from "@/lib/auth-guard";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { MapPin, Clock, ShieldCheck, QrCode, Check, Package, Plane, ChefHat, Truck, FileText, Activity } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -52,7 +53,7 @@ function TrackingPage() {
   }, []);
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader 
         eyebrow="Order Review & Delivery Coordination" 
         title="Live Delivery Tracking" 
@@ -252,7 +253,7 @@ function TrackingPage() {
           to { transform: translateY(100%); }
         }
       `}</style>
-    </SiteShell>
+    </AppLayout>
   );
 }
 

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { requireAuth } from "@/lib/auth-guard";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { useState } from "react";
 import { User, ShieldCheck, Bell, CreditCard, Lock, Smartphone, Globe, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -27,7 +28,7 @@ function SettingsPage() {
   const [activeTab, setActiveTab] = useState("profile");
 
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader 
         eyebrow="Account Management" 
         title="Settings & Preferences" 
@@ -64,7 +65,7 @@ function SettingsPage() {
            {activeTab === "security" && <SecuritySettings />}
         </main>
       </div>
-    </SiteShell>
+    </AppLayout>
   );
 }
 

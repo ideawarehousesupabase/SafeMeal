@@ -1,6 +1,7 @@
 import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { SiteShell, PageHeader } from "@/components/site-shell";
+import { PageHeader } from "@/components/site-shell";
+import { AppLayout } from "@/components/app-layout";
 import { Sparkles, Plane, Hotel, Train, Clock, Zap, ArrowRight, ShieldCheck, Activity } from "lucide-react";
 
 export const Route = createFileRoute("/scheduling")({
@@ -25,7 +26,7 @@ const TIMELINE = [
 
 function SchedulingPage() {
   return (
-    <SiteShell>
+    <AppLayout>
       <PageHeader eyebrow="AI Meal Scheduling" title="Your itinerary, decoded into safe meals." description="6 meals scheduled across 3 cities. Re-syncs every 60 seconds with live travel data.">
         <div className="rounded-full bg-brand-success/10 px-4 py-2 text-xs font-bold text-brand-success uppercase tracking-widest flex items-center gap-2">
           <span className="size-1.5 rounded-full bg-brand-success animate-pulse" /> AI Live · 99.4% safe
@@ -128,7 +129,7 @@ function SchedulingPage() {
           </Link>
         </aside>
       </div>
-    </SiteShell>
+    </AppLayout>
   );
 }
 
