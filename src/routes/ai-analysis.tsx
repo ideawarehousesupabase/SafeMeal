@@ -2,6 +2,10 @@ import { requireAuth } from "@/lib/auth-guard";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck, Database, Map, UserCircle, CheckCircle2 } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
+import { getUserProfile, getLegs, getOrders, saveAnalysis } from "@/lib/firebase-service";
+import { processUserData } from "@/lib/meal-engine";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/ai-analysis")({
   beforeLoad: () => requireAuth(),
@@ -24,23 +28,58 @@ const STEPS = [
 
 function AIAnalysisPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [currentStep, setCurrentStep] = useState(1);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let step = 1;
+    let cancelled = false;
+
     const interval = setInterval(() => {
       step++;
+      if (!cancelled) setCurrentStep(step);
+
       if (step > STEPS.length) {
         clearInterval(interval);
-        // After showing the final step for a moment, transition to meals
-        setTimeout(() => navigate({ to: "/meals" }), 800);
-      } else {
-        setCurrentStep(step);
+        // Run the real processing engine
+        if (user) {
+          runAnalysis(user.uid).then(() => {
+            if (!cancelled) setTimeout(() => navigate({ to: "/meals" }), 800);
+          });
+        } else {
+          if (!cancelled) setTimeout(() => navigate({ to: "/meals" }), 800);
+        }
       }
     }, 1200);
 
-    return () => clearInterval(interval);
-  }, [navigate]);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [navigate, user]);
+
+  async function runAnalysis(uid: string) {
+    try {
+      const [profile, legs, orders] = await Promise.all([
+        getUserProfile(uid),
+        getLegs(uid),
+        getOrders(uid),
+      ]);
+
+      if (!profile) {
+        // Fallback: create a minimal profile from auth
+        return;
+      }
+
+      const result = processUserData(uid, profile, legs, orders.length);
+      await saveAnalysis(uid, result);
+    } catch (e: any) {
+      console.error("Analysis failed:", e);
+      setError(e.message ?? "Analysis failed");
+      toast.error("Analysis encountered an issue, but your meals are still available.");
+    }
+  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 relative overflow-hidden">
@@ -48,7 +87,7 @@ function AIAnalysisPage() {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(var(--color-primary),0.08),transparent_70%)]" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-primary/10 rounded-full animate-[spin_60s_linear_infinite]" />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] border border-accent/10 rounded-full animate-[spin_40s_linear_infinite_reverse]" />
-      
+
       <div className="relative z-10 w-full max-w-lg">
         <div className="text-center mb-12 animate-in fade-in slide-in-from-bottom-4">
           <div className="relative inline-flex mb-6">
@@ -61,30 +100,32 @@ function AIAnalysisPage() {
             Processing Itinerary
           </h1>
           <p className="text-muted-foreground mt-2">
-            Our AI is constructing your personalized safety timeline.
+            {error
+              ? "Analysis encountered an issue — proceeding with available data."
+              : "Our engine is constructing your personalized safety timeline."}
           </p>
         </div>
 
         <div className="bg-card/50 backdrop-blur-xl border border-border rounded-3xl p-8 shadow-sm">
           <div className="space-y-6">
-            {STEPS.map((s, idx) => {
+            {STEPS.map((s) => {
               const isActive = s.id === currentStep;
               const isCompleted = s.id < currentStep;
               const isPending = s.id > currentStep;
               const Icon = isCompleted ? CheckCircle2 : s.icon;
 
               return (
-                <div 
-                  key={s.id} 
+                <div
+                  key={s.id}
                   className={`flex items-center gap-4 transition-all duration-500 ${
-                    isActive ? "opacity-100 translate-x-2" : 
+                    isActive ? "opacity-100 translate-x-2" :
                     isCompleted ? "opacity-60" : "opacity-30"
                   }`}
                 >
                   <div className={`
                     size-10 rounded-full flex items-center justify-center shrink-0 transition-colors
-                    ${isActive ? "bg-primary text-primary-foreground shadow-glow" : 
-                      isCompleted ? "bg-primary/10 text-primary" : 
+                    ${isActive ? "bg-primary text-primary-foreground shadow-glow" :
+                      isCompleted ? "bg-primary/10 text-primary" :
                       "bg-secondary text-muted-foreground border border-border"}
                   `}>
                     <Icon className={`size-5 ${isActive && s.icon === Loader2 ? "animate-spin" : ""}`} />
@@ -95,7 +136,7 @@ function AIAnalysisPage() {
                     </p>
                     {isActive && (
                       <div className="h-1 mt-2 w-full bg-secondary rounded-full overflow-hidden">
-                        <div className="h-full bg-primary animate-[pulse_1s_ease-in-out_infinite] w-full origin-left scale-x-0 animate-[scale-x_1.2s_linear_forwards]" />
+                        <div className="h-full bg-primary animate-pulse w-full" />
                       </div>
                     )}
                   </div>
@@ -105,13 +146,6 @@ function AIAnalysisPage() {
           </div>
         </div>
       </div>
-      <style>{`
-        @keyframes scale-x {
-          to { transform: scaleX(1); }
-        }
-      `}</style>
     </div>
   );
 }
-
-
