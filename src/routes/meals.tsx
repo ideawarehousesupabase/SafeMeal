@@ -39,6 +39,44 @@ const MEAL_IMAGES: Record<number, string> = {
   4: mealHydration, 5: mealMezze, 6: mealProtein,
 };
 
+/**
+ * Compresses an image File using Canvas API and returns a base64 JPEG string.
+ * Output is typically 40–80 KB — well within Firestore's 1 MB document limit.
+ * No external service or paid plan required.
+ */
+function compressImageToBase64(
+  file: File,
+  maxWidth = 600,
+  maxHeight = 450,
+  quality = 0.78
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        // Scale down proportionally
+        if (width > maxWidth || height > maxHeight) {
+          const ratio = Math.min(maxWidth / width, maxHeight / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d")!;
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.onerror = () => reject(new Error("Failed to load image"));
+      img.src = e.target?.result as string;
+    };
+    reader.onerror = () => reject(new Error("Failed to read file"));
+    reader.readAsDataURL(file);
+  });
+}
+
 const FILTERS = ["Top Matches", "My Meals", "Gluten-Free", "Vegan", "Halal", "Kosher", "Dairy-Free", "Nut-Free", "High-Protein"];
 const TAG_OPTIONS = ["Gluten-Free", "Vegan", "Dairy-Free", "Nut-Free", "Halal", "Kosher", "High-Protein", "Vegetarian"];
 const ALLERGEN_OPTIONS = ["Gluten", "Dairy", "Peanuts", "Tree Nuts", "Soy", "Shellfish", "Fish", "Eggs", "Sesame"];
@@ -100,6 +138,7 @@ function MealsPage() {
     const file = e.target.files?.[0];
     if (!file) return;
     setImageFile(file);
+    // Show original as instant preview; compressed version is generated on save
     const reader = new FileReader();
     reader.onload = (ev) => setImagePreview(ev.target?.result as string);
     reader.readAsDataURL(file);
@@ -108,11 +147,13 @@ function MealsPage() {
   const handleSaveMeal = async () => {
     if (!form.name.trim()) { toast.error("Meal name is required."); return; }
     if (!form.price.trim()) { toast.error("Price is required."); return; }
+    if (!user?.uid) { toast.error("Please sign in to save custom meals."); return; }
+    
     setSaving(true);
     try {
       let imageUrl: string | undefined;
-      if (imageFile && user?.uid) {
-        // Upload image to Firebase Storage first
+      if (imageFile) {
+        toast.info("Uploading image to Firebase...");
         imageUrl = await uploadMealImage(user.uid, imageFile);
       }
       await addCustomMeal({
@@ -133,6 +174,7 @@ function MealsPage() {
       setShowAddModal(false);
       setFilter("My Meals");
     } catch (e: any) {
+      console.error("Save meal error:", e);
       toast.error(e.message ?? "Failed to save meal.");
     } finally {
       setSaving(false);

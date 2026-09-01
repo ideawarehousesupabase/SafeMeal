@@ -21,7 +21,7 @@ import {
   getDocs,
   limit,
 } from "firebase/firestore";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { ref, uploadString, getDownloadURL } from "firebase/storage";
 import { db, storage } from "./firebase";
 
 /* ──────────────────────────────────────────────────────────────
@@ -369,18 +369,6 @@ export async function generateLegAddedMessage(
    CUSTOM MEALS  (user-defined meals — realtime)
    ────────────────────────────────────────────────────────────── */
 
-/**
- * Uploads a meal image to Firebase Storage and returns the download URL.
- * Path: mealImages/{uid}/{timestamp}-{filename}
- */
-export async function uploadMealImage(uid: string, file: File): Promise<string> {
-  const timestamp = Date.now();
-  const safeFilename = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const storageRef = ref(storage, `mealImages/${uid}/${timestamp}-${safeFilename}`);
-  const snapshot = await uploadBytes(storageRef, file);
-  return getDownloadURL(snapshot.ref);
-}
-
 export async function addCustomMeal(
   uid: string,
   meal: Omit<CustomMeal, "id" | "createdAt" | "userId">
@@ -415,4 +403,91 @@ export function subscribeToCustomMeals(
     callback(meals);
   });
 }
+
+/**
+ * Compresses an image File using Canvas API with strict timeout protection.
+ */
+export function compressImageWithTimeout(
+  file: File,
+  maxWidth = 800,
+  maxHeight = 600,
+  quality = 0.8,
+  timeoutMs = 6000
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(new Error("Image processing timed out. Please try a smaller file."));
+    }, timeoutMs);
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      if (!dataUrl) {
+        clearTimeout(timer);
+        return reject(new Error("Failed to read image content."));
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        try {
+          let { width, height } = img;
+          if (width > maxWidth || height > maxHeight) {
+            const ratio = Math.min(maxWidth / width, maxHeight / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            clearTimeout(timer);
+            return resolve(dataUrl);
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressed = canvas.toDataURL("image/jpeg", quality);
+          clearTimeout(timer);
+          resolve(compressed);
+        } catch {
+          clearTimeout(timer);
+          resolve(dataUrl);
+        }
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error("Invalid image format or corrupted file."));
+      };
+      img.src = dataUrl;
+    };
+    reader.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error("Failed to read image file."));
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Free Firebase Image Uploader:
+ * 1. Compresses image client-side for high performance and tiny file size.
+ * 2. Attempts Firebase Storage upload (Free Spark Tier - 5GB free).
+ * 3. Seamlessly falls back to Base64 in Firestore if Firebase Storage isn't setup.
+ */
+export async function uploadMealImage(uid: string, file: File): Promise<string> {
+  const base64Data = await compressImageWithTimeout(file, 800, 600, 0.8, 6000);
+
+  try {
+    const fileExt = file.name.split(".").pop() || "jpg";
+    const cleanFileName = file.name.replace(/[^a-zA-Z0-9]/g, "_");
+    const storageRef = ref(storage, `meals/${uid}/${Date.now()}_${cleanFileName}.${fileExt}`);
+    
+    const snapshot = await uploadString(storageRef, base64Data, "data_url");
+    const downloadUrl = await getDownloadURL(snapshot.ref);
+    return downloadUrl;
+  } catch (err) {
+    console.info("Firebase Storage note (using compressed Base64 fallback):", err);
+    return base64Data;
+  }
+}
+
 
