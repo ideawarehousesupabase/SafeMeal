@@ -474,18 +474,25 @@ export function compressImageWithTimeout(
  * 3. Seamlessly falls back to Base64 in Firestore if Firebase Storage isn't setup.
  */
 export async function uploadMealImage(uid: string, file: File): Promise<string> {
-  const base64Data = await compressImageWithTimeout(file, 800, 600, 0.8, 6000);
+  const base64Data = await compressImageWithTimeout(file, 600, 450, 0.75, 3000);
 
   try {
     const fileExt = file.name.split(".").pop() || "jpg";
     const cleanFileName = file.name.replace(/[^a-zA-Z0-9]/g, "_");
     const storageRef = ref(storage, `meals/${uid}/${Date.now()}_${cleanFileName}.${fileExt}`);
-    
-    const snapshot = await uploadString(storageRef, base64Data, "data_url");
-    const downloadUrl = await getDownloadURL(snapshot.ref);
-    return downloadUrl;
-  } catch (err) {
-    console.info("Firebase Storage note (using compressed Base64 fallback):", err);
+
+    const uploadPromise = uploadString(storageRef, base64Data, "data_url").then((snap) =>
+      getDownloadURL(snap.ref)
+    );
+
+    // Fast 1.2s timeout race: if Cloud Storage takes > 1.2s (e.g. CORS/uninitialized bucket), use instant Base64
+    const timeoutPromise = new Promise<string>((_, reject) =>
+      setTimeout(() => reject(new Error("Storage timeout")), 1200)
+    );
+
+    return await Promise.race([uploadPromise, timeoutPromise]);
+  } catch {
+    // Instant fallback to Base64 in Firestore — 0ms delay!
     return base64Data;
   }
 }

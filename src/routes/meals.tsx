@@ -570,7 +570,7 @@ function MealsPage() {
                 </div>
                 <div>
                   <h2 className="font-display font-extrabold text-xl text-foreground">Add Custom Meal</h2>
-                  <p className="text-xs text-muted-foreground">Saved to Firebase instantly — appears in realtime</p>
+                  <p className="text-xs text-muted-foreground">Add a custom meal to your personal menu</p>
                 </div>
               </div>
               <button onClick={() => setShowAddModal(false)} className="size-10 rounded-full bg-secondary hover:bg-secondary/80 grid place-items-center transition-colors border border-border">
@@ -613,7 +613,7 @@ function MealsPage() {
                       </div>
                       <div className="text-center">
                         <p className="text-sm font-bold text-foreground">Upload meal photo</p>
-                        <p className="text-xs text-muted-foreground mt-1">JPG, PNG or WEBP · Saved to Firebase Storage</p>
+                        <p className="text-xs text-muted-foreground mt-1">JPG, PNG or WEBP · Max 5MB</p>
                       </div>
                     </>
                   )}
@@ -738,15 +738,6 @@ function MealsPage() {
                 </div>
               </div>
 
-              {/* Realtime callout */}
-              <div className="flex items-start gap-3 p-4 rounded-2xl bg-primary/5 border border-primary/20">
-                <Activity className="size-5 text-primary shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-bold text-foreground">Saved to Firebase in realtime</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">Your meal is written directly to Firestore and will appear on the "My Meals" tab instantly — no page refresh needed.</p>
-                </div>
-              </div>
-
               {/* Actions */}
               <div className="flex gap-3 pt-2">
                 <button
@@ -761,7 +752,7 @@ function MealsPage() {
                   className="flex-1 py-4 rounded-2xl bg-primary text-primary-foreground font-bold flex items-center justify-center gap-2 hover:opacity-90 shadow-elegant transition-opacity disabled:opacity-60"
                 >
                   {saving ? <Loader2 className="size-5 animate-spin" /> : <Plus className="size-5" />}
-                  {saving ? "Saving to Firebase..." : "Save Meal"}
+                  {saving ? "Saving meal..." : "Save Meal"}
                 </button>
               </div>
             </div>
