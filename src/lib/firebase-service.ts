@@ -88,6 +88,24 @@ export interface AnalysisResult {
   lastProcessedAt: string;
 }
 
+/* ──────────────────────────────────────────────────────────────
+   CUSTOM MEALS (user-defined)
+   ────────────────────────────────────────────────────────────── */
+
+export interface CustomMeal {
+  id: string;
+  name: string;
+  brand: string;
+  desc: string;
+  price: string;
+  tags: string[];
+  cal: number;
+  protein: number;
+  allergens: string[];
+  createdAt: string;
+  userId: string;
+}
+
 export interface Order {
   id: string;
   mealId: number;
@@ -344,3 +362,40 @@ export async function generateLegAddedMessage(
     createdAt: new Date().toISOString(),
   });
 }
+
+/* ──────────────────────────────────────────────────────────────
+   CUSTOM MEALS  (user-defined meals — realtime)
+   ────────────────────────────────────────────────────────────── */
+
+export async function addCustomMeal(
+  uid: string,
+  meal: Omit<CustomMeal, "id" | "createdAt" | "userId">
+): Promise<string> {
+  const ref = collection(db, "customMeals", uid, "items");
+  const docRef = await addDoc(ref, {
+    ...meal,
+    userId: uid,
+    createdAt: new Date().toISOString(),
+  });
+  return docRef.id;
+}
+
+export async function deleteCustomMeal(uid: string, mealId: string): Promise<void> {
+  await deleteDoc(doc(db, "customMeals", uid, "items", mealId));
+}
+
+export function subscribeToCustomMeals(
+  uid: string,
+  callback: (meals: CustomMeal[]) => void
+) {
+  const ref = collection(db, "customMeals", uid, "items");
+  const q = query(ref, orderBy("createdAt", "desc"));
+  return onSnapshot(q, (snap) => {
+    const meals: CustomMeal[] = snap.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Omit<CustomMeal, "id">),
+    }));
+    callback(meals);
+  });
+}
+
