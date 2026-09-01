@@ -46,7 +46,7 @@ function CheckoutPage() {
           mealName: item.meal.name,
           mealTags: item.meal.tags,
           mealPrice: parseInt(item.meal.price.replace("$", "")),
-          legId: item.legId,
+          ...(item.legId !== undefined ? { legId: item.legId } : {}),
           deliveryVenue: item.deliveryVenue,
           deliveryTime: item.deliveryTime,
           status: "scheduled",

@@ -2,6 +2,8 @@ import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
+
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBEiSFy80A0pSK4FJ1U-2eZIyg1k6JdHyc",
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "safetravel-da87b.firebaseapp.com",
@@ -15,6 +17,7 @@ const firebaseConfig = {
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
 
 // Check if window is defined so analytics doesn't break SSR
 export const analytics = typeof window !== 'undefined' ? getAnalytics(app) : null;

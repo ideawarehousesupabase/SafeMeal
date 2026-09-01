@@ -6,13 +6,15 @@ import { AppLayout } from "@/components/app-layout";
 import {
   ShieldCheck, Filter, ArrowRight, Plus, X, Flame, Droplet, Wheat,
   Sparkles, CheckCircle2, Clock, Package, Activity, ChefHat, Loader2,
-  InboxIcon, PenLine, Trash2, Star,
+  InboxIcon, PenLine, Trash2, Star, ImageIcon, Upload,
 } from "lucide-react";
 import { useAnalysis } from "@/hooks/use-analysis";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useCustomMeals } from "@/hooks/use-custom-meals";
 import { useCart } from "@/lib/cart-context";
 import type { MatchedMeal, CustomMeal } from "@/lib/firebase-service";
+import { uploadMealImage } from "@/lib/firebase-service";
+import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import mealSalmon from "@/assets/meal-salmon.jpg";
 import mealZen from "@/assets/meal-zen.jpg";
@@ -48,6 +50,7 @@ const BLANK_FORM = {
 };
 
 function MealsPage() {
+  const { user } = useAuth();
   const { analysis, loading } = useAnalysis();
   const { profile } = useUserProfile();
   const { customMeals, addCustomMeal, deleteCustomMeal } = useCustomMeals();
@@ -58,6 +61,8 @@ function MealsPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [form, setForm] = useState(BLANK_FORM);
   const [saving, setSaving] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const aiMeals = analysis?.matchedMeals ?? [];
 
@@ -90,11 +95,26 @@ function MealsPage() {
   const toggleAllergen = (a: string) =>
     setForm((f) => ({ ...f, allergens: f.allergens.includes(a) ? f.allergens.filter((x) => x !== a) : [...f.allergens, a] }));
 
+  /* ── image picker helper ── */
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = (ev) => setImagePreview(ev.target?.result as string);
+    reader.readAsDataURL(file);
+  };
+
   const handleSaveMeal = async () => {
     if (!form.name.trim()) { toast.error("Meal name is required."); return; }
     if (!form.price.trim()) { toast.error("Price is required."); return; }
     setSaving(true);
     try {
+      let imageUrl: string | undefined;
+      if (imageFile && user?.uid) {
+        // Upload image to Firebase Storage first
+        imageUrl = await uploadMealImage(user.uid, imageFile);
+      }
       await addCustomMeal({
         name: form.name.trim(),
         brand: form.brand.trim() || "My Kitchen",
@@ -104,9 +124,12 @@ function MealsPage() {
         cal: parseInt(form.cal) || 0,
         protein: parseInt(form.protein) || 0,
         allergens: form.allergens,
+        ...(imageUrl ? { imageUrl } : {}),
       });
       toast.success(`${form.name} added to your meals!`, { description: "It appears instantly on your meals page." });
       setForm(BLANK_FORM);
+      setImageFile(null);
+      setImagePreview(null);
       setShowAddModal(false);
       setFilter("My Meals");
     } catch (e: any) {
@@ -233,11 +256,20 @@ function MealsPage() {
                   className="bg-card/40 backdrop-blur-xl rounded-3xl border border-border overflow-hidden group hover:shadow-elegant hover:border-primary/50 transition-all duration-500 animate-in fade-in zoom-in-95"
                   style={{ animationDelay: `${idx * 60}ms` }}
                 >
-                  {/* Image area */}
-                  <div className="relative aspect-[4/3] bg-gradient-to-br from-primary/10 via-accent/10 to-secondary flex items-center justify-center border-b border-border">
-                    <div className="size-20 rounded-2xl bg-card/80 grid place-items-center shadow-sm border border-border">
-                      <PenLine className="size-10 text-primary/40" />
-                    </div>
+                  {/* Image area — show uploaded photo or placeholder */}
+                  <div className="relative aspect-[4/3] bg-gradient-to-br from-primary/10 via-accent/10 to-secondary flex items-center justify-center border-b border-border overflow-hidden">
+                    {m.imageUrl ? (
+                      <img
+                        src={m.imageUrl}
+                        alt={m.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="size-20 rounded-2xl bg-card/80 grid place-items-center shadow-sm border border-border">
+                        <PenLine className="size-10 text-primary/40" />
+                      </div>
+                    )}
                     <div className="absolute top-4 left-4 bg-background/90 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-primary/20 shadow-sm">
                       <Star className="size-3.5 text-primary" />
                       <span className="text-xs font-extrabold text-foreground">My Meal</span>
@@ -505,6 +537,54 @@ function MealsPage() {
             </div>
 
             <div className="p-8 space-y-6">
+              {/* Image Upload */}
+              <div>
+                <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-2 block">Meal Photo</label>
+                <label
+                  htmlFor="meal-image-upload"
+                  className={`flex flex-col items-center justify-center gap-3 w-full rounded-2xl border-2 border-dashed cursor-pointer transition-all ${
+                    imagePreview
+                      ? "border-primary/40 bg-primary/5"
+                      : "border-border hover:border-primary/50 hover:bg-primary/5"
+                  } p-4`}
+                >
+                  {imagePreview ? (
+                    <div className="relative w-full">
+                      <img
+                        src={imagePreview}
+                        alt="Preview"
+                        className="w-full h-40 object-cover rounded-xl shadow-sm"
+                      />
+                      <button
+                        type="button"
+                        onClick={(e) => { e.preventDefault(); setImageFile(null); setImagePreview(null); }}
+                        className="absolute top-2 right-2 size-7 rounded-full bg-background/80 backdrop-blur-sm border border-border grid place-items-center hover:bg-background transition-colors"
+                      >
+                        <X className="size-3.5 text-foreground" />
+                      </button>
+                      <p className="mt-2 text-xs text-center text-muted-foreground font-semibold">Click to change image</p>
+                    </div>
+                  ) : (
+                    <>
+                      <div className="size-12 rounded-2xl bg-secondary grid place-items-center">
+                        <Upload className="size-6 text-muted-foreground" />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-bold text-foreground">Upload meal photo</p>
+                        <p className="text-xs text-muted-foreground mt-1">JPG, PNG or WEBP · Saved to Firebase Storage</p>
+                      </div>
+                    </>
+                  )}
+                  <input
+                    id="meal-image-upload"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleImageChange}
+                  />
+                </label>
+              </div>
+
               {/* Basic Info */}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>

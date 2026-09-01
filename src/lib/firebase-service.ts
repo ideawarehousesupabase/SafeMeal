@@ -21,7 +21,8 @@ import {
   getDocs,
   limit,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { db, storage } from "./firebase";
 
 /* ──────────────────────────────────────────────────────────────
    Types
@@ -102,6 +103,7 @@ export interface CustomMeal {
   cal: number;
   protein: number;
   allergens: string[];
+  imageUrl?: string;
   createdAt: string;
   userId: string;
 }
@@ -367,16 +369,31 @@ export async function generateLegAddedMessage(
    CUSTOM MEALS  (user-defined meals — realtime)
    ────────────────────────────────────────────────────────────── */
 
+/**
+ * Uploads a meal image to Firebase Storage and returns the download URL.
+ * Path: mealImages/{uid}/{timestamp}-{filename}
+ */
+export async function uploadMealImage(uid: string, file: File): Promise<string> {
+  const timestamp = Date.now();
+  const safeFilename = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const storageRef = ref(storage, `mealImages/${uid}/${timestamp}-${safeFilename}`);
+  const snapshot = await uploadBytes(storageRef, file);
+  return getDownloadURL(snapshot.ref);
+}
+
 export async function addCustomMeal(
   uid: string,
   meal: Omit<CustomMeal, "id" | "createdAt" | "userId">
 ): Promise<string> {
-  const ref = collection(db, "customMeals", uid, "items");
-  const docRef = await addDoc(ref, {
+  const colRef = collection(db, "customMeals", uid, "items");
+  // Strip undefined imageUrl to keep Firestore clean
+  const data: Record<string, unknown> = {
     ...meal,
     userId: uid,
     createdAt: new Date().toISOString(),
-  });
+  };
+  if (!data.imageUrl) delete data.imageUrl;
+  const docRef = await addDoc(colRef, data);
   return docRef.id;
 }
 
